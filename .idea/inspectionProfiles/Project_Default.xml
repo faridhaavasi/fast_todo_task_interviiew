@@ -6,6 +6,7 @@
         <list>
           <option value="redis" />
           <option value="faker" />
+          <option value="jwt" />
         </list>
       </option>
     </inspection_tool>

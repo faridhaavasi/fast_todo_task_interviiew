@@ -13,8 +13,14 @@ __pycache__
 .ruff_cache
 .coverage
 htmlcov
-*.md
 .env
+.env.dev
+.env.stage
+.env.prod
+.env.local
 *.rdb
-docker-compose.yml
-Dockerfile
+*.md
+docs
+LICENSE
+docker-compose*.yml
+.env*.example

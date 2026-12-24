@@ -1,15 +1,15 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, APIRouter
+from fastapi import APIRouter, FastAPI
 from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.database import close_db, engine
-from app.api.v1.auth import router as auth_router
+from app.core.exceptions import AppException, app_exception_handler
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_: FastAPI):
     yield
     close_db()
 
@@ -20,16 +20,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-router = APIRouter(prefix="/api/v1")
+app.add_exception_handler(AppException, app_exception_handler)
 
-router.include_router(auth_router)
+# Mount portable app routers here, e.g.:
+#   from app.users.router import router as users_router
+#   api_router.include_router(users_router)
+api_router = APIRouter(prefix="/api/v1")
 
-app.include_router(router)
+app.include_router(api_router)
 
 
 @app.get("/health", tags=["health"])
 def health_check():
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
-
     return {"status": "ok"}
