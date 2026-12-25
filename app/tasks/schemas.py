@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class TaskBaseSchema(BaseModel):
@@ -23,16 +23,9 @@ class TaskCreateSchema(TaskBaseSchema):
 
 
 class TaskUpdateSchema(BaseModel):
-    title: str | None = Field(
-        default=None,
-        min_length=3,
-        max_length=255,
-    )
+    title: str | None = Field(default=None, min_length=3, max_length=255)
 
-    description: str | None = Field(
-        default=None,
-        max_length=2000,
-    )
+    description: str | None = Field(default=None, max_length=2000)
 
     is_completed: bool | None = None
 

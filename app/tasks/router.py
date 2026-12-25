@@ -1,28 +1,17 @@
 
-from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.tasks.models import Task as TaskModel
-from app.tasks.schemas import (
-    TaskResponseSchema,
-    TaskCreateSchema,
-    TaskUpdateSchema,
-)
+from app.tasks.schemas import TaskCreateSchema, TaskResponseSchema, TaskUpdateSchema
 
 
-router = APIRouter(
-    prefix="/todos",
-    tags=["Todos"],
-)
+router = APIRouter(prefix="/todos", tags=["Todos"])
 
 
 def get_task_or_404(task_id: int, db: Session):
-    task = (
-        db.query(TaskModel)
-        .filter(TaskModel.id == task_id)
-        .first()
-    )
+    task = db.query(TaskModel).filter(TaskModel.id == task_id).first()
 
     if not task:
         raise HTTPException(
@@ -48,17 +37,9 @@ def get_tasks(
     query = db.query(TaskModel)
 
     if is_completed is not None:
-        query = query.filter(
-            TaskModel.is_completed == is_completed
-        )
+        query = query.filter(TaskModel.is_completed == is_completed)
 
-    tasks = (
-        query
-        .order_by(TaskModel.id.desc())
-        .offset(offset)
-        .limit(limit)
-        .all()
-    )
+    tasks = query.order_by(TaskModel.id.desc()).offset(offset).limit(limit).all()
 
     return tasks
 
@@ -86,9 +67,7 @@ def create_task(
     request: TaskCreateSchema,
     db: Session = Depends(get_db),
 ):
-    new_task = TaskModel(
-        **request.model_dump()
-    )
+    new_task = TaskModel(**request.model_dump())
 
     db.add(new_task)
     db.commit()
@@ -110,9 +89,7 @@ def update_task(
 ):
     task = get_task_or_404(task_id, db)
 
-    update_data = request.model_dump(
-        exclude_unset=True
-    )
+    update_data = request.model_dump(exclude_unset=True)
 
     for field, value in update_data.items():
         setattr(task, field, value)
@@ -137,6 +114,4 @@ def delete_task(
     db.delete(task)
     db.commit()
 
-    return {
-        "message": "Task deleted successfully"
-    }
+    return {"message": "Task deleted successfully"}

@@ -6,7 +6,7 @@ from passlib.context import CryptContext
 
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt_sha256", "bcrypt"], deprecated="auto")
 
 
 def hash_password(password: str) -> str:
@@ -25,10 +25,7 @@ def _decode_token(token: str) -> dict:
     return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
 
 
-def generate_access_token(
-    user_id: int,
-    expires_minutes: int | None = None,
-) -> str:
+def generate_access_token(user_id: int, expires_minutes: int | None = None) -> str:
     expires = expires_minutes or settings.ACCESS_TOKEN_EXPIRE_MINUTES
     now = datetime.now(timezone.utc)
     payload = {
@@ -40,10 +37,7 @@ def generate_access_token(
     return _encode_token(payload)
 
 
-def generate_refresh_token(
-    user_id: int,
-    expires_days: int | None = None,
-) -> str:
+def generate_refresh_token(user_id: int, expires_days: int | None = None) -> str:
     expires = expires_days or settings.REFRESH_TOKEN_EXPIRE_DAYS
     now = datetime.now(timezone.utc)
     payload = {
@@ -55,10 +49,7 @@ def generate_refresh_token(
     return _encode_token(payload)
 
 
-def generate_verify_token(
-    user_id: int,
-    expires_minutes: int | None = None,
-) -> str:
+def generate_verify_token(user_id: int, expires_minutes: int | None = None) -> str:
     expires = expires_minutes or settings.VERIFY_TOKEN_EXPIRE_MINUTES
     now = datetime.now(timezone.utc)
     payload = {

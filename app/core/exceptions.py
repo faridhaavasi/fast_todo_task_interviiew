@@ -10,10 +10,7 @@ class AppException(Exception):
 
 
 async def app_exception_handler(_: Request, exc: AppException) -> JSONResponse:
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"detail": exc.message},
-    )
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
 
 class NotFoundError(AppException):
